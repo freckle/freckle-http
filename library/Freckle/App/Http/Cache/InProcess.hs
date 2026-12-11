@@ -26,17 +26,20 @@ import Prelude
 import Blammo.Logging (MonadLogger, logDebugNS, logWarnNS)
 import Control.Exception.Annotated.UnliftIO (try)
 import Control.Monad.IO.Class (MonadIO, liftIO)
+import Data.ByteString (ByteString)
 import Data.ByteString qualified as BS
 import Data.HashPSQ (HashPSQ)
 import Data.HashPSQ qualified as HashPSQ
 import Data.IORef (IORef, atomicModifyIORef', newIORef)
 import Data.Time (UTCTime, addUTCTime, getCurrentTime)
-import Database.Memcache.Types (Key, Value)
 import Freckle.App.Http.Cache
-import Freckle.App.Http.Cache.Memcached (memcachedHttpCodec)
-import Freckle.App.Memcached.CacheKey (fromCacheKey)
-import Freckle.App.Memcached.CacheTTL (CacheTTL)
+import Freckle.App.Http.Cache.Codec (serialisedHttpCodec)
+import Freckle.App.Http.Cache.Key (fromCacheKey)
 import UnliftIO (MonadUnliftIO)
+
+type Key = ByteString
+
+type Value = ByteString
 
 -- | A monotonically increasing counter used as a recency priority
 --
@@ -107,7 +110,7 @@ inProcessHttpCacheSettings cache defaultTTL =
     , getCurrentTime = liftIO getCurrentTime
     , logDebug = logDebugNS "http.cache"
     , logWarn = logWarnNS "http.cache"
-    , codec = memcachedHttpCodec
+    , codec = serialisedHttpCodec
     , cache = inProcessHttpCache cache
     }
 

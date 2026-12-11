@@ -1,5 +1,5 @@
 name: freckle-http
-version: 0.4.1.0
+version: 0.5.0.0
 maintainer: Freckle Education
 category: HTTP
 github: freckle/freckle-http
@@ -29,6 +29,12 @@ ghc-options:
   - -Wno-prepositive-qualified-module
   - -Wno-safe
   - -Wno-unsafe
+
+flags:
+  memcached:
+    description: Build Freckle.App.Http.Cache.Memcached
+    manual: true
+    default: true
 
 when:
   - condition: "impl(ghc >= 9.8)"
@@ -68,19 +74,18 @@ library:
     - errors
     - extra
     - filepath
-    - freckle-memcached
-    - hs-opentelemetry-api
+    - hashable
     - http-client
     - http-conduit >= 2.3.5 # addToRequestQueryString
     - http-link-header
     - http-types
     - lens
-    - memcache
     - monad-logger
     - monad-validate
     - mtl
     - network-uri
     - psqueues
+    - pureMD5
     - retry >= 0.8.1.0 # retryingDynamic
     - safe
     - serialise
@@ -90,6 +95,13 @@ library:
     - transformers
     - unliftio
     - unordered-containers
+  when:
+    - condition: flag(memcached)
+      source-dirs: memcached
+      dependencies:
+        - freckle-memcached
+        - hs-opentelemetry-api
+        - memcache
 
 tests:
   spec:

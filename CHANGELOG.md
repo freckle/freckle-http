@@ -1,4 +1,23 @@
-## [_Unreleased_](https://github.com/freckle/freckle-http/compare/v0.4.1.0...main)
+## [_Unreleased_](https://github.com/freckle/freckle-http/compare/v0.5.0.0...main)
+
+## [v0.5.0.0](https://github.com/freckle/freckle-http/compare/v0.4.1.0...v0.5.0.0)
+
+- Remove memcached from the generic caching API. `Freckle.App.Http.Cache`,
+  `.InProcess` and `.State` no longer depend on `freckle-memcached` or
+  `memcache`.
+  - Add `Freckle.App.Http.Cache.Key` and `Freckle.App.Http.Cache.TTL`, which
+    define `CacheKey` and `CacheTTL`. `Freckle.App.Http.Cache` re-exports
+    `CacheKey`, `CacheTTL`, `cacheTTL` and `fiveMinuteTTL`.
+  - **Breaking**: `HttpCacheSettings`, `HttpCache` and `CachedResponse` now use
+    these types instead of the ones from `Freckle.App.Memcached`. Use
+    `Freckle.App.Http.Cache.cacheTTL` and `fiveMinuteTTL` in place of the
+    `freckle-memcached` equivalents.
+  - Add `Freckle.App.Http.Cache.Codec.serialisedHttpCodec`, the codec the
+    in-process and memcached caches share. `memcachedHttpCodec` is now an alias.
+- Add a `memcached` cabal flag, on by default, which controls
+  `Freckle.App.Http.Cache.Memcached` and the `freckle-memcached` and `memcache`
+  dependencies. Disable it (`flags: freckle-http: memcached: false` in
+  `stack.yaml`) to drop both.
 
 ## [v0.4.1.0](https://github.com/freckle/freckle-http/compare/v0.4.0.0...v0.4.1.0)
 

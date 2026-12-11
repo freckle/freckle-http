@@ -27,8 +27,6 @@ import Data.Text.Encoding.Error qualified as T
 import Data.Text.IO qualified as T
 import Data.Time (getCurrentTime)
 import Freckle.App.Http.Cache
-import Freckle.App.Memcached.CacheKey
-import Freckle.App.Memcached.CacheTTL
 import System.IO qualified as IO
 
 newtype Cache = Cache

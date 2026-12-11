@@ -1,11 +1,11 @@
 cabal-version: 1.18
 
--- This file has been generated from package.yaml by hpack version 0.38.1.
+-- This file has been generated from package.yaml by hpack version 0.39.6.
 --
 -- see: https://github.com/sol/hpack
 
 name:           freckle-http
-version:        0.4.1.0
+version:        0.5.0.0
 synopsis:       Toolkit for making HTTP requests
 description:    Please see README.md
 category:       HTTP
@@ -25,14 +25,21 @@ source-repository head
   type: git
   location: https://github.com/freckle/freckle-http
 
+flag memcached
+  description: Build Freckle.App.Http.Cache.Memcached
+  manual: True
+  default: True
+
 library
   exposed-modules:
       Freckle.App.Http
       Freckle.App.Http.Cache
+      Freckle.App.Http.Cache.Codec
       Freckle.App.Http.Cache.Gzip
       Freckle.App.Http.Cache.InProcess
-      Freckle.App.Http.Cache.Memcached
+      Freckle.App.Http.Cache.Key
       Freckle.App.Http.Cache.State
+      Freckle.App.Http.Cache.TTL
       Freckle.App.Http.Header
       Freckle.App.Http.Paginate
       Freckle.App.Http.Retry
@@ -70,19 +77,18 @@ library
     , errors
     , extra
     , filepath
-    , freckle-memcached
-    , hs-opentelemetry-api
+    , hashable
     , http-client
     , http-conduit >=2.3.5
     , http-link-header
     , http-types
     , lens
-    , memcache
     , monad-logger
     , monad-validate
     , mtl
     , network-uri
     , psqueues
+    , pureMD5
     , retry >=0.8.1.0
     , safe
     , semigroupoids
@@ -95,6 +101,15 @@ library
   default-language: GHC2021
   if impl(ghc >= 9.8)
     ghc-options: -Wno-missing-role-annotations -Wno-missing-poly-kind-signatures
+  if flag(memcached)
+    other-modules:
+        Freckle.App.Http.Cache.Memcached
+    hs-source-dirs:
+        memcached
+    build-depends:
+        freckle-memcached
+      , hs-opentelemetry-api
+      , memcache
 
 test-suite spec
   type: exitcode-stdio-1.0

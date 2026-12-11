@@ -1,85 +1,36 @@
 {-# LANGUAGE CPP #-}
 {-# OPTIONS_GHC -Wno-orphans #-}
 
-module Freckle.App.Http.Cache.Memcached
-  ( memcachedHttpCacheSettings
-  , memcachedHttpCodec
-  , memcachedHttpCache
+-- | A 'HttpCacheCodec' that stores responses as serialised bytes
+module Freckle.App.Http.Cache.Codec
+  ( serialisedHttpCodec
   ) where
 
 import Prelude
 
-import Blammo.Logging (MonadLogger, logDebugNS, logWarnNS)
 import Codec.Serialise (Serialise (..), deserialiseOrFail, serialise)
-import Control.Exception.Annotated.UnliftIO (try)
-import Control.Monad.IO.Class (liftIO)
-import Control.Monad.Reader (MonadReader)
 import Data.Bifunctor (bimap)
+import Data.ByteString (ByteString)
 import Data.ByteString.Lazy qualified as BSL
 import Data.CaseInsensitive (CI)
 import Data.CaseInsensitive qualified as CI
-import Data.Time (UTCTime, getCurrentTime)
-import Database.Memcache.Types (Value)
+import Data.Time (UTCTime)
 import Freckle.App.Http.Cache
-import Freckle.App.Memcached
-import Freckle.App.Memcached.Client qualified as Memcached
 import GHC.Generics (Generic)
 import Network.HTTP.Client (Request)
 import Network.HTTP.Client.Internal qualified as HTTP
 import Network.HTTP.Types.Header (ResponseHeaders)
 import Network.HTTP.Types.Status (Status (..))
 import Network.HTTP.Types.Version (HttpVersion (..))
-import OpenTelemetry.Trace.Monad (MonadTracer (..))
-import UnliftIO (MonadUnliftIO)
 
-memcachedHttpCacheSettings
-  :: forall m env
-   . ( HasMemcachedClient env
-     , MonadLogger m
-     , MonadReader env m
-     , MonadTracer m
-     , MonadUnliftIO m
-     )
-  => CacheTTL
-  -- ^ Default TTL, used when @max-age@ is not present
-  -> HttpCacheSettings m Value
-memcachedHttpCacheSettings defaultTTL =
-  HttpCacheSettings
-    { shared = True
-    , cacheable = const True
-    , cacheByHeaders = []
-    , forceTTL = Nothing
-    , defaultTTL
-    , getCurrentTime = liftIO getCurrentTime
-    , logDebug = logDebugNS "http.cache"
-    , logWarn = logWarnNS "http.cache"
-    , codec = memcachedHttpCodec
-    , cache = memcachedHttpCache
-    }
-
-memcachedHttpCodec :: HttpCacheCodec Value
-memcachedHttpCodec =
+serialisedHttpCodec :: HttpCacheCodec ByteString
+serialisedHttpCodec =
   HttpCacheCodec
     { serialise = BSL.toStrict . serialise . fromResponse
     , deserialise = \req ->
         bimap show (toResponse req)
           . deserialiseOrFail
           . BSL.fromStrict
-    }
-
-memcachedHttpCache
-  :: forall m env
-   . ( HasMemcachedClient env
-     , MonadReader env m
-     , MonadTracer m
-     , MonadUnliftIO m
-     )
-  => HttpCache m Value
-memcachedHttpCache =
-  HttpCache
-    { get = try . Memcached.get
-    , set = \k v t -> try $ Memcached.set k v t
-    , evict = try . Memcached.delete
     }
 
 -- | Representation of 'CachedResponse' that can be given a 'Serialise' instance

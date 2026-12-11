@@ -8,6 +8,10 @@ module Freckle.App.Http.Cache
   , httpCached
   , CachedResponse (..)
   , PotentiallyGzipped
+  , CacheKey
+  , CacheTTL
+  , cacheTTL
+  , fiveMinuteTTL
   ) where
 
 import Prelude
@@ -30,7 +34,8 @@ import Data.Time (UTCTime, addUTCTime, defaultTimeLocale, parseTimeM)
 import Data.Time.Clock.POSIX (utcTimeToPOSIXSeconds)
 import Freckle.App.Http.Cache.Gzip
 import Freckle.App.Http.Header
-import Freckle.App.Memcached
+import Freckle.App.Http.Cache.Key
+import Freckle.App.Http.Cache.TTL
 import Network.HTTP.Client (Request, Response)
 import Network.HTTP.Client qualified as HTTP
 import Network.HTTP.Simple
